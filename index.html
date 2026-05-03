@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0512">
+<title>Prompt PDF Skills · Nexum AI</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(180deg, #0B0512 0%, #07020E 100%);
+    color: #FFFFFF;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    position: relative;
+    background-attachment: fixed;
+  }
+
+  /* Glows radiales sobre el fondo */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(700px 600px at 18% 8%, rgba(168, 85, 247, 0.35), transparent 65%),
+      radial-gradient(680px 580px at 88% 96%, rgba(217, 70, 239, 0.30), transparent 65%),
+      radial-gradient(800px 500px at 50% 50%, rgba(91, 33, 182, 0.18), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Grilla overlay */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px, 60px 60px;
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    background: rgba(11, 5, 18, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(192, 132, 252, 0.15);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7C3AED 0%, #D946EF 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+    line-height: 1;
+    box-shadow: 0 6px 18px rgba(168, 85, 247, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+  }
+
+  .accent-text {
+    background: linear-gradient(90deg, #A855F7 0%, #D946EF 50%, #F472B6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .pill {
+    border: 1px solid rgba(217, 70, 239, 0.45);
+    background: rgba(217, 70, 239, 0.08);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #F0ABFC;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* HERO */
+  main {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px 20px 32px;
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #C084FC;
+    margin: 0 0 18px;
+  }
+
+  h1 {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin: 0 0 22px;
+    color: #FFFFFF;
+  }
+
+  .subtitle {
+    font-size: 17px;
+    font-weight: 400;
+    color: #B8A8C8;
+    line-height: 1.5;
+    margin: 0 0 32px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    color: #fff;
+    transition: transform 180ms ease, box-shadow 180ms ease, background 200ms ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px 28px;
+    background: linear-gradient(135deg, #7C3AED 0%, #D946EF 100%);
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    box-shadow: 0 6px 18px rgba(168, 85, 247, 0.35);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(168, 85, 247, 0.5);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .btn-card {
+    padding: 8px 14px;
+    background: linear-gradient(135deg, #7C3AED 0%, #D946EF 100%);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(168, 85, 247, 0.25);
+  }
+
+  .btn-card:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4); }
+  .btn-card:active { transform: scale(0.97); }
+
+  .btn.copied {
+    background: #10B981 !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4) !important;
+  }
+
+  .btn .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+  .btn .icon svg { display: block; }
+  .btn .icon-check { display: none; }
+  .btn.copied .icon-clipboard { display: none; }
+  .btn.copied .icon-check { display: inline-flex; }
+
+  /* PROMPT CARD */
+  .prompt-section {
+    max-width: 920px;
+    margin: 32px auto 100px;
+    padding: 0 20px;
+  }
+
+  .prompt-card {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(217, 70, 239, 0.03) 100%);
+    border: 1px solid rgba(192, 132, 252, 0.22);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .prompt-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(192, 132, 252, 0.15);
+    background: rgba(11, 5, 18, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .terminal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot.red    { background: #FF5F56; }
+  .dot.yellow { background: #FFBD2E; }
+  .dot.green  { background: #27C93F; }
+
+  .filename {
+    margin-left: 6px;
+    font-size: 12px;
+    color: #8B7BA0;
+    font-family: "Courier New", Courier, monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .prompt-body {
+    padding: 24px 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .prompt-body pre {
+    margin: 0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #E5DCEF;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+
+  .prompt-body pre code {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: transparent;
+    display: block;
+  }
+
+  /* Scrollbar custom */
+  .prompt-body::-webkit-scrollbar { width: 8px; }
+  .prompt-body::-webkit-scrollbar-track { background: transparent; }
+  .prompt-body::-webkit-scrollbar-thumb {
+    background: rgba(168, 85, 247, 0.4);
+    border-radius: 4px;
+  }
+  .prompt-body::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.65); }
+  .prompt-body { scrollbar-width: thin; scrollbar-color: rgba(168, 85, 247, 0.5) transparent; }
+
+  /* FLOATING BAR (mobile only) */
+  .floating-bar {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: opacity 280ms ease, transform 280ms ease;
+    background: rgba(11, 5, 18, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 16px;
+    padding: 4px;
+  }
+
+  .floating-bar.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .floating-bar .btn-primary {
+    padding: 14px 20px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  /* FOOTER */
+  .footer {
+    position: relative;
+    z-index: 1;
+    padding: 32px 20px;
+    margin-top: 48px;
+    border-top: 1px solid rgba(192, 132, 252, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .footer-text {
+    font-size: 13px;
+    color: #8B7BA0;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .footer-link:hover .ig-handle { color: #F0ABFC; }
+  .ig-handle { transition: color 180ms ease; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(16, 185, 129, 0.96);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease, transform 220ms ease;
+    z-index: 60;
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.4);
+    max-width: calc(100vw - 40px);
+    text-align: center;
+  }
+
+  .toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* MEDIA QUERIES */
+  @media (min-width: 768px) {
+    .topbar { padding: 20px 32px; }
+    .brand-name { font-size: 16px; }
+
+    .hero {
+      padding: 80px 32px 48px;
+    }
+
+    h1 {
+      font-size: 56px;
+      letter-spacing: -2px;
+    }
+
+    .subtitle { font-size: 19px; }
+
+    .btn-primary {
+      width: auto;
+      padding: 18px 36px;
+      font-size: 17px;
+    }
+
+    .prompt-section { padding: 0 32px; margin-bottom: 60px; }
+    .prompt-card { border-radius: 22px; }
+    .prompt-body { padding: 32px; }
+    .prompt-body pre { font-size: 14px; }
+
+    .floating-bar { display: none !important; }
+
+    .toast {
+      bottom: 32px;
+    }
+
+    .footer {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+      padding: 32px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero { padding-top: 96px; }
+    h1 { font-size: 60px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.001ms !important;
+      animation-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">N</div>
+    <span class="brand-name">NEXUM <span class="accent-text">AI</span></span>
+  </div>
+  <span class="pill">Recurso gratis</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Prompt · Claude Code</p>
+    <h1>El prompt para generar tu propio PDF <span class="accent-text">estilo Nexum</span></h1>
+    <p class="subtitle">Pegalo en cualquier conversación con Claude y vas a recibir un PDF vertical 1080x1350, listo para Instagram, con tres cards configurables y la identidad visual completa. Lo único que tenés que hacer es copiar.</p>
+    <button class="btn btn-primary" data-copy data-label="Copiar prompt" type="button" aria-label="Copiar prompt al portapapeles">
+      <span class="icon icon-clipboard" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg>
+      </span>
+      <span class="icon icon-check" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+      <span class="label">Copiar prompt</span>
+    </button>
+  </section>
+
+  <section class="prompt-section">
+    <div class="prompt-card">
+      <div class="prompt-card-header">
+        <div class="terminal">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="filename">prompt.txt</span>
+        </div>
+        <button class="btn btn-card" data-copy data-label="Copiar" type="button" aria-label="Copiar prompt al portapapeles">
+          <span class="icon icon-check" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="label">Copiar</span>
+        </button>
+      </div>
+      <div class="prompt-body">
+        <pre><code id="prompt-display"></code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="footer-text">Hecho por Juan Pablo Rosso · Nexum AI</span>
+  <a class="footer-link" href="https://instagram.com/juanpablo.rosso" target="_blank" rel="noopener noreferrer">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <defs>
+        <linearGradient id="igGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#A855F7"/>
+          <stop offset="100%" stop-color="#F472B6"/>
+        </linearGradient>
+      </defs>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="url(#igGrad)" fill="none"/>
+      <circle cx="12" cy="12" r="4" stroke="url(#igGrad)" fill="none"/>
+      <circle cx="17.5" cy="6.5" r="1" fill="url(#igGrad)" stroke="none"/>
+    </svg>
+    <span class="ig-handle">@juanpablo.rosso</span>
+  </a>
+</footer>
+
+<div class="floating-bar" id="floating-bar">
+  <button class="btn btn-primary" data-copy data-label="Copiar prompt completo" type="button" aria-label="Copiar prompt completo">
+    <span class="icon icon-clipboard" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg>
+    </span>
+    <span class="icon icon-check" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </span>
+    <span class="label">Copiar prompt completo</span>
+  </button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">Prompt copiado al portapapeles</div>
+
+<script type="text/plain" id="prompt-source">
+Generá un PDF vertical de una sola página con la identidad visual de Nexum AI, pensado como recurso descargable para Instagram. El documento muestra 3 Skills de Claude Code con descripción y link clickeable al repo de GitHub.
+
+ESPECIFICACIONES TÉCNICAS
+
+- Salida: PDF de UNA sola página, 1080x1350 px (relación 4:5, vertical, formato Instagram).
+- Método de generación: escribí un archivo HTML+CSS y convertilo a PDF usando Playwright (Chromium headless), NO uses weasyprint ni reportlab. Dimensiones del PDF: width="11.25in", height="14.0625in", margin todo en 0, print_background=True, prefer_css_page_size=False. Viewport del page en 1080x1350.
+- Los links de GitHub deben ser hipervínculos reales clickeables (etiqueta <a href="...">), no texto plano.
+- Guardá el HTML en /home/claude/, generá el PDF con un script Python, y copiá el PDF final a /mnt/user-data/outputs/. Después usá present_files.
+
+PALETA DE COLORES (Nexum AI)
+
+- Fondo base: gradiente lineal de #0B0512 (top) a #07020E (bottom).
+- Sobre ese fondo, tres radial-gradients superpuestos:
+  - Esfera púrpura arriba-izquierda: rgba(168, 85, 247, 0.35) en posición 18% 8%, tamaño 700x600px, fade a transparente al 65%.
+  - Esfera magenta abajo-derecha: rgba(217, 70, 239, 0.30) en posición 88% 96%, tamaño 680x580px.
+  - Glow violeta central tenue: rgba(91, 33, 182, 0.18) en 50% 50%, tamaño 800x500px.
+- Grilla sutil overlay: dos linear-gradients cruzados con líneas de rgba(255,255,255,0.025) cada 60px, opacidad 0.6.
+- Texto principal: #FFFFFF.
+- Subtítulo: #B8A8C8.
+- Texto descripción de cards: #D6CCE0.
+- Acentos lavanda: #C084FC.
+- Acentos rosa magenta: #F0ABFC.
+- Gradiente de acento (para "que cambian tu workflow" y nombre de marca): linear-gradient(90deg, #A855F7 0%, #D946EF 50%, #F472B6 100%) aplicado con background-clip:text.
+- Gradiente de número y brand-mark: linear-gradient(135deg, #7C3AED 0%, #D946EF 100%) con box-shadow 0 6px 18px rgba(168,85,247,0.35).
+
+TIPOGRAFÍA
+
+- Familia: "Helvetica Neue", Helvetica, Arial, sans-serif.
+- H1: 64px, weight 800, line-height 1.02, letter-spacing -2px.
+- Eyebrow (kicker antes del título): 14px, weight 600, letter-spacing 3px, uppercase, color #C084FC.
+- Subtítulo: 19px, weight 400, line-height 1.45, max-width 880px.
+- Card title (h2): 26px, weight 700, letter-spacing -0.5px.
+- Card author meta: 13px, color #C084FC.
+- Card description: 15px, line-height 1.5, color #D6CCE0.
+- Tag pills: 11px, weight 700, letter-spacing 1.5px, uppercase.
+- Brand name: 22px, weight 700.
+- Link button (mono): SF Mono / Menlo / Monaco, 13px, weight 600.
+
+ESTRUCTURA DEL LAYOUT
+
+Página completa con padding 64px arriba/laterales y 56px abajo, display flex column.
+
+1) HEADER (margin-bottom 36px)
+   - Izquierda: brand mark cuadrado 44x44px, border-radius 12px, con gradiente púrpura→magenta y la letra "N" en weight 800 22px blanco. Al lado, el texto "NEXUM AI" donde "AI" tiene el gradiente de acento aplicado con background-clip:text.
+   - Derecha: badge "RECURSO · CLAUDE CODE" con border 1px rgba(217,70,239,0.45), bg rgba(217,70,239,0.08), padding 8px 16px, border-radius 100px, 13px uppercase letter-spacing 1.5px, color #F0ABFC.
+
+2) TITLE BLOCK (margin-bottom 28px)
+   - Eyebrow: "SKILLS IMPRESCINDIBLES"
+   - H1: "3 Skills de Claude Code que cambian tu workflow" — la frase "que cambian tu workflow" debe llevar el gradiente de acento (clase .accent).
+   - Subtítulo: "Las Skills convierten a Claude en un especialista. Estas tres son las que más uso para crear contenido, automatizar marketing y hacer research profundo. Instalalas y probá."
+
+3) CARDS (flex column, gap 18px, flex 1 para ocupar el espacio)
+   Tres cards idénticas en estructura:
+   - background: linear-gradient(135deg, rgba(168,85,247,0.10) 0%, rgba(217,70,239,0.04) 100%)
+   - border: 1px solid rgba(192,132,252,0.22)
+   - border-radius: 22px
+   - padding: 26px 30px
+   - backdrop-filter: blur(10px)
+   
+   Estructura interna de cada card:
+   - Header de la card (flex space-between):
+     - Izquierda: número grande (56x56px, border-radius 16px, gradiente #7C3AED→#D946EF, font 26px weight 800 blanco, box-shadow). Al lado: h2 con el nombre de la skill + línea pequeña con "por [autor] · [detalle]" en color #C084FC.
+     - Derecha: tag pill con bg rgba(217,70,239,0.15), border rgba(217,70,239,0.35), color #F0ABFC, uppercase.
+   - Descripción: párrafo de 2-4 líneas máximo.
+   - Botón de link de GitHub: <a> con bg rgba(168,85,247,0.12), border 1px rgba(192,132,252,0.30), padding 10px 16px, border-radius 10px, fuente monoespaciada, ícono de GitHub en SVG inline a la izquierda (path estándar de Octocat, fill #F0ABFC).
+
+CONTENIDO DE LAS 3 CARDS (información verificada, NO inventes nada)
+
+Card 01:
+- Título: "Skill Creator"
+- Autor/meta: "por Anthropic · oficial"
+- Tag: "META · PRODUCTIVIDAD"
+- Descripción: "La Skill oficial de Anthropic para crear tus propias Skills. Te guía con preguntas para definir el SKILL.md, el frontmatter YAML y empaquetar todo en un .zip listo para usar. Es el punto de entrada para construir tu propia librería de Skills."
+- Link: https://github.com/anthropics/skills/tree/main/skills/skill-creator
+- Texto visible del botón: "github.com/anthropics/skills"
+
+Card 02:
+- Título: "Marketing Skills"
+- Autor/meta: "por Corey Haines · 30+ skills"
+- Tag: "MARKETING · GROWTH"
+- Descripción: "Suite de 30+ Skills para CRO, copywriting, SEO, ads, analytics y growth engineering. Antes de ejecutar, cada Skill lee el contexto de tu producto y aplica frameworks reales. Es como tener un equipo de marketers especialistas dentro de Claude Code."
+- Link: https://github.com/coreyhaines31/marketingskills
+- Texto visible del botón: "github.com/coreyhaines31/marketingskills"
+
+Card 03:
+- Título: "Deep Research"
+- Autor/meta: "por 199 Biotechnologies · 8 fases"
+- Tag: "RESEARCH · ANÁLISIS"
+- Descripción: "Investigación nivel enterprise con un pipeline de 8 fases (Scope → Plan → Retrieve → Triangulate → Synthesize → Critique → Refine → Package). Genera reportes con citas verificadas, scoring de credibilidad de fuentes y validación anti-alucinación. Cuatro modos: quick, standard, deep y ultradeep."
+- Link: https://github.com/199-biotechnologies/claude-deep-research-skill
+- Texto visible del botón: "github.com/199-biotechnologies/claude-deep-research-skill"
+
+4) FOOTER (margin-top 28px, padding-top 22px, border-top 1px solid rgba(192,132,252,0.18), flex space-between)
+   - Izquierda: "¿Querés más recursos como este? Seguime acá ↓" en 14px color #8B7BA0.
+   - Derecha: ícono de Instagram en SVG (path estándar) con gradiente lineal #A855F7→#F472B6 aplicado vía <linearGradient id="igGrad"> en defs, seguido del handle "@juanpablo.rosso" en 16px weight 600 blanco.
+
+REGLAS CRÍTICAS
+
+- No uses emojis ni stock icons random; los íconos de GitHub e Instagram deben ser SVG inline con paths reconocibles de cada marca.
+- El tono Rioplatense del copy se mantiene (vos, "instalalas", "probá").
+- Antes de generar, hacé una búsqueda web rápida para confirmar que los 3 repos siguen activos y los URLs siguen siendo correctos. Si alguno cambió, actualizalo en el HTML.
+- Verificá visualmente el PDF renderizándolo a PNG con pdf2image y mirándolo antes de entregar, para confirmar que no quedó ningún elemento cortado, desbordado o pisado.
+- El PDF final debe pesar entre 500 KB y 1 MB aproximadamente.
+- Entregalo con present_files al final.
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  const promptSource = document.getElementById('prompt-source');
+  const promptText = promptSource.textContent.trim();
+
+  // Render del prompt en la card (única fuente de verdad: el script tag)
+  document.getElementById('prompt-display').textContent = promptText;
+
+  const buttons = document.querySelectorAll('[data-copy]');
+  const toast = document.getElementById('toast');
+  let toastTimer;
+
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        // cae al fallback
+      }
+    }
+    // Fallback execCommand
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showToast() {
+    clearTimeout(toastTimer);
+    toast.classList.add('visible');
+    toastTimer = setTimeout(function () {
+      toast.classList.remove('visible');
+    }, 2500);
+  }
+
+  buttons.forEach(function (btn) {
+    const labelEl = btn.querySelector('.label');
+    const originalLabel = btn.dataset.label;
+    let revertTimer;
+
+    btn.addEventListener('click', async function () {
+      const ok = await copyToClipboard(promptText);
+      if (!ok) return;
+
+      btn.classList.add('copied');
+      if (labelEl) labelEl.textContent = 'Copiado ✓';
+      showToast();
+
+      clearTimeout(revertTimer);
+      revertTimer = setTimeout(function () {
+        btn.classList.remove('copied');
+        if (labelEl) labelEl.textContent = originalLabel;
+      }, 2000);
+    });
+  });
+
+  // Floating bar visibility en mobile
+  const floatingBar = document.getElementById('floating-bar');
+  let lastVisible = false;
+  function onScroll() {
+    const shouldShow = window.scrollY > 200;
+    if (shouldShow !== lastVisible) {
+      lastVisible = shouldShow;
+      floatingBar.classList.toggle('visible', shouldShow);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+</body>
+</html>
